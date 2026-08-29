@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Real-Time Chat</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="card">
+    <h1>Login / Register</h1>
+    <input id="username" placeholder="Username">
+    <input id="password" type="password" placeholder="Password">
+    <div class="row">
+      <button class="btn" onclick="login()">Login</button>
+      <button class="btn secondary" onclick="registerUser()">Register</button>
+    </div>
+    <p id="status"></p>
+  </div>
+<script>
+async function request(url) {
+  const username = document.getElementById("username").value.trim();
+  const password = document.getElementById("password").value;
+  if (!username || !password) return setStatus("Enter username and password");
+
+  const res = await fetch(url, {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({username, password})
+  });
+  const data = await res.json();
+  setStatus(data.message);
+  if (res.ok && url.includes("login")) {
+    localStorage.setItem("username", username);
+    location.href = "chat.html";
+  }
+}
+function login(){ request("/api/auth/login"); }
+function registerUser(){ request("/api/auth/register"); }
+function setStatus(msg){ document.getElementById("status").textContent = msg; }
+</script>
+</body>
+</html>
